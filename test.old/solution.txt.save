@@ -1,0 +1,225 @@
+ce que j'ai fait:
+valorisation des donnée avec Phpspreadshet
+conception du site web ( choix+formulaire+support+authentification)
+
+
+
+valorisrion:
+
+les etapes a faire avec  Phpspreadsheet
+
+on installe composer pour utiliser Phpsreadsheet
+sudo apt install composer
+
+composer require phpoffice/phpspreadsheet
+les etapes a faire avec  Phpspreadsheet
+
+on installe composer pour utiliser Phpsreadsheet
+sudo apt install composer
+
+composer require phpoffice/phpspreadsheet
+
+
+on ouvre le script et on met on premier temps  :
+<?php
+require __DIR__ . 'vendor/autoload.php';
+
+il faudra utiliser ces librairie cree une feuille Exel
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+
+
+puis on creer le fichier Excel avec:
+
+//Creation du ficgier Excel
+$spreadsheet = new Spreadsheet();
+
+// ouverture de l'onglet excel
+$sheet = $spreadsheet->getActiveSheet();
+
+
+ensuite on est ecrit du text dans le tableur;
+$sheet->setCellValue('A1', 'Nom');
+
+on cree la feuille avec le format Xlsx et on le sauvegarde dans export.xlsx
+$writer = new Xlsx($spreadsheet);
+$writer->save('export.xlsx')
+
+si on veut appliquer les styles sur une ou plusieur cellule on vas utiliser styleArray:
+
+$styleArray = [
+    'font' => [
+        'bold' => true,
+        'color' => ['rgb' => 'FFFFFF']
+    ],
+    'fill' => [
+        'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+        'startColor' => ['rgb' => '2196F3']
+    ]
+];
+
+
+$sheet->getStyle('A1:C1')->applyFromArray($styleArray);
+
+
+
+
+conveption web 
+
+parti sur les section  des formation 
+
+on cree une section ou lmes visiteur 
+choisissent la formation qui les interessent 
+ce qui va rederiger vers guidage.php ce qui va 
+afficher le qr code: 
+
+<div class="section">
+<h2>Choisissez votre BTS</h2>
+<div class="bts-grid">
+<a href="guidage.php?bts=CRSA" class="bts-card">BTS CRSA</a>
+<a href="guidage.php?bts=CCST" class="bts-card">BTS CCST</a>
+<a href="guidage.php?bts=ATI" class="bts-card">BTS ATI</a>
+<a href="guidage.php?bts=CIELA" class="bts-card">BTS CIEL A</a>
+<a href="guidage.php?bts=CIELB" class="bts-card">BTS CIEL B</a>
+</div>
+
+puis on a la parti formulaire 
+
+on veut que les visiteur laisse 
+ses information, ses coordonnée et leur avis.
+Et ses information seron enregistrer dans la base de donnée grace au fichier collecte.php ( methode CRUD)
+ 
+<h2>Fin du parcours</h2>
+<form action="collecte.php" method="post" class="form-section">
+<input type="text" name="nom" placeholder="Nom" required>
+<input type="text" name="prenom" placeholder="Prénom" required>
+<input type="text" name="contact" placeholder="Email ou Téléphone" required>
+<select name="bts_visite" required>
+<option value="">-- BTS Visité --</option>
+<option value="CRSA">BTS CRSA</option>
+<option value="CCST">BTS CCST</option>
+<option value="ATI">BTS ATI</option>
+<option value="CIELA">BTS CIEL A</option>
+<option value="CIELB">BTS CIEL B</option>
+</select>
+<select name="avis" required>
+<option value="">-- Avis --</option>
+<option value="tres_satisfait">Très satisfait</option>
+<option value="satisfait">Satisfait</option>
+<option value="non_satisfait">Non satisfait</option>
+</select>
+<button type="submit" class="btn-submit">Envoyer</button>
+</form>
+</div>
+
+la parti support
+
+on a cree un autre section pour le support
+ pour les visiteurs en cas de probleme,
+ils peuvent signaler le problemme aux technicien, 
+afin qu'il repare et cela permet ameillorer le service:  
+<div class="section">
+<h2>Signaler un problème</h2>
+<form action="probleme.php" method="post" class="form-section">
+<textarea name="probleme" placeholder="Décrivez le problème rencontré" required></textarea>
+<button type="submit" class="btn-submit">Envoyer</button>
+</form>
+</div>
+
+parti administrateur 
+
+on met un autre formulaire pour acces
+ en tant que admin
+
+<div class="section">
+<h2>Accès Administrateur</h2>
+<form action="admin.php" method="post" class="form-section">
+<input type="text" name="login" placeholder="Identifiant" required>
+<input type="password" name="password" placeholder="Mot de passe" required>
+<button type="submit" class="btn-submit">Se connecter</button>
+</form>
+</div>
+
+Parti admin
+
+
+tout d'abord on demare une session
+ce qui permet de garder l’administrateur connecté.
+session_start();
+
+on définir identifiant et mot de passe
+
+$admin_login = "admin";
+$admin_password = "admin";
+
+
+
+on  vérifie si les infos sont correctes, 
+on crée une session et 
+on redirige l’admin sur admin.php
+
+
+if (isset($_POST['login']) && isset($_POST['password'])) {
+    $login = $_POST['login'];
+    $password = $_POST['password'];
+
+    if ($login === $admin_login && $password === $admin_password) {
+        $_SESSION['admin_logged_in'] = true;
+        header("Location: admin.php");
+        exit;
+    } else {
+        $error = "Identifiant ou mot de passe incorrect";
+    }
+}
+
+
+
+puis on afficher le formulaire si on est connecté
+if (!isset($_SESSION['admin_logged_in'])) { 
+
+
+
+une fois connecté, on veut cree deux bouton 
+
+un bouton pour telecharger le fichier Excel
+ 
+<div class="section">
+<h3>Exporter les données en Excel</h3>
+<a href="export.php" class="btn-submit">Télécharger export.xlsx</a>
+</div>
+
+et un autre bouton pour se deconnecter
+
+<div class="section">
+<h3>Déconnexion</h3>
+<a href="logout.php" class="btn-submit">Se déconnecter</a>
+</div>
+
+j'ai cree un fichier logout pour se deconnecter de la session rt revenir a la page d'acceuil
+
+ 
+ <?php
+session_start();
+session_destroy();
+header("Location: index.php");
+exit;
+?>
+
+ensuite on vas cree une connexion entre la BDD et le php avec PDO
+tout d'abord on cree un fichier connexion.pdp
+<?php
+$host = "localhost";
+$dbname = "orientation";
+$user = "admin";
+$pass = "admin";
+
+try {
+$pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $user, $pass);
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+} catch (PDOException $e) {
+die("Erreur de connexion : " . $e->getMessage());
+}
+?>
+
+
+
